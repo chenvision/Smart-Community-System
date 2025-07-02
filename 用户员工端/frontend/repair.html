@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>报修反馈 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="module-main">
+        <div class="module-title">报修反馈</div>
+        <div class="module-actions">
+            <button id="addRepairBtn" class="module-btn">➕ 新增报修</button>
+        </div>
+        <table id="repairTable" class="module-table">
+            <thead>
+                <tr><th>ID</th><th>住户</th><th>内容</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody id="repairList"></tbody>
+        </table>
+        <div id="repairModal" class="module-modal" style="display:none;">
+            <div class="module-modal-content">
+                <span class="module-modal-close" onclick="closeRepairModal()">×</span>
+                <h3>报修信息</h3>
+                <form id="repairForm" class="module-form">
+                    <input type="hidden" name="id">
+                    <label>描述：<textarea id="repair_desc" name="content" required></textarea></label>
+                    <div style="margin-top:24px;display:flex;gap:18px;">
+                        <button type="submit" class="module-btn">保存</button>
+                        <button type="button" class="module-btn" onclick="closeRepairModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="repairMsg"></div>
+    </div>
+    <a href="dashboard.html">返回主面板</a>
+    <script src="js/api.js"></script>
+    <script src="js/repair.js"></script>
+</body>
+</html>

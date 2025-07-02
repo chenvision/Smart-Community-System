@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社区活动 - 智慧社区</title>
+  <link rel="stylesheet" href="/user/css/user-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🏡 智慧社区</div>
+    <nav>
+      <a href="/user/index.html">首页</a>
+      <a href="/user/notice.html">公告</a>
+      <a href="/user/repair.html">报修</a>
+      <a href="/user/activity.html" class="active">活动</a>
+      <a href="/user/map.html">地图</a>
+      <a href="/user/profile.html">个人中心</a>
+    </nav>
+    <div class="user-avatar" id="userAvatar"></div>
+  </header>
+  <main>
+    <section class="activity-list-section">
+      <h2>社区活动</h2>
+      <ul id="activityList"></ul>
+    </section>
+    <section id="activityDetailSection" class="hidden">
+      <button onclick="backToActivityList()">返回活动列表</button>
+      <h2 id="activityTitle"></h2>
+      <div id="activityContent"></div>
+      <div id="activityMeta"></div>
+      <button id="joinActivityBtn">报名</button>
+      <div id="activityFeedback"></div>
+    </section>
+  </main>
+  <footer>智慧社区 © 2025</footer>
+  <script src="/user/js/api.js"></script>
+  <script src="/user/js/user/activity.js"></script>
+</body>
+</html>

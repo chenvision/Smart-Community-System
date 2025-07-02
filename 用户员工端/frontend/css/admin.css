@@ -1,0 +1,28 @@
+/* 智慧社区后台美化，仅供演示，可根据需要扩展 */
+body {
+    font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    background: linear-gradient(120deg,#e0e7ff 0%,#f5f6fa 100%);
+}
+#adminRoot {
+    min-height: 100vh;
+}
+.ant-layout-sider {
+    background: #001529 !important;
+}
+.ant-layout-header {
+    background: #fff !important;
+    padding: 0 24px;
+    box-shadow: 0 2px 8px #f0f1f2;
+}
+.ant-layout-content {
+    margin: 24px 16px 0;
+}
+.dashboard-card {
+    margin-right: 16px;
+    margin-bottom: 16px;
+    display: inline-block;
+    width: 220px;
+}
+.dashboard-row {
+    margin-bottom: 24px;
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>绩效评估</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+    <div class="module-main">
+    <div class="module-title">绩效评估</div>
+    <div class="module-actions">
+        <button id="addPerformanceBtn" class="module-btn" onclick="openPerformanceModal()">➕ 新增绩效</button> <button id="refreshPerformanceBtn" class="module-btn" onclick="loadPerformance()">🔄 刷新</button>
+    </div>
+    <table id="performanceTable" class="module-table">
+        <thead>
+            <tr><th>ID</th><th>员工ID</th><th>月份</th><th>绩效分</th><th>评语</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div id="performanceModal" class="module-modal" style="display:none;">
+        <div class="module-modal-content">
+            <span class="module-modal-close" onclick="closePerformanceModal()">×</span>
+            <h3>绩效信息</h3>
+            <form id="performanceForm" class="module-form">
+                <input type="hidden" name="id">
+                <label>员工ID:<input name="employee_id" required></label>
+                <label>月份:<input name="month" type="month" required></label>
+                <label>绩效分:<input name="score" type="number" min="0" max="100" required></label>
+                <label>评语:<input name="remark"></label>
+                <div style="margin-top:24px;display:flex;gap:18px;">
+                    <button type="submit" class="module-btn">保存</button>
+                    <button type="button" class="module-btn" onclick="closePerformanceModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+    <script src="js/performance.js"></script>
+</body>
+</html>

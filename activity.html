@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>社区活动 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h2>社区活动</h2>
+    <div id="activityList"></div>
+    <div id="editActivityModal" style="display:none;"></div>
+    <div id="signupMsg"></div>
+    <div class="module-main">
+        <div class="module-title">社区活动</div>
+        <div class="module-actions">
+            <button id="addActivityBtn" class="module-btn">➕ 发布新活动</button>
+        </div>
+        <table id="activityTable" class="module-table">
+            <thead>
+                <tr><th>ID</th><th>标题</th><th>内容</th><th>时间</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="activityModal" class="module-modal" style="display:none;">
+            <div class="module-modal-content">
+                <span class="module-modal-close" onclick="closeActivityModal()">×</span>
+                <h3>发布活动</h3>
+                <form id="activityForm" class="module-form">
+                    <label>标题:<input name="title" required></label>
+                    <label>内容:<textarea name="content" style="width:90%;min-height:60px;"></textarea></label>
+                    <div style="margin-top:24px;display:flex;gap:18px;">
+                        <button type="submit" class="module-btn">发布</button>
+                        <button type="button" class="module-btn" onclick="closeActivityModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <a href="admin.html">返回主面板</a>
+    <script src="js/api.js"></script>
+    <script src="js/activity.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+/* 高端现代风格智慧社区员工端主题 */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  background: #f7f9fb;
+  color: #222;
+}
+.main-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  padding: 0 40px;
+  height: 64px;
+}
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #e67e22;
+}
+nav {
+  display: flex;
+  gap: 24px;
+}
+nav a {
+  color: #333;
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+nav a.active, nav a:hover {
+  background: #fff4e6;
+  color: #e67e22;
+}
+.employee-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff4e6 url('../img/employee.png') center/cover no-repeat;
+  border: 1.5px solid #e67e22;
+}
+footer {
+  text-align: center;
+  padding: 20px 0 10px 0;
+  color: #aaa;
+  background: #fff;
+  font-size: 0.95rem;
+  margin-top: 40px;
+  border-top: 1px solid #eee;
+}
+.dashboard {
+  max-width: 900px;
+  margin: 40px auto 0 auto;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 32px rgba(230,126,34,0.06);
+  padding: 36px;
+}
+.quick-links {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 36px;
+}
+.quick-links .card {
+  flex: 1;
+  background: linear-gradient(135deg, #fff4e6 0%, #f7f9fb 100%);
+  border-radius: 12px;
+  padding: 32px 0;
+  text-align: center;
+  font-size: 1.1rem;
+  color: #e67e22;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(230,126,34,0.06);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.quick-links .card:hover {
+  box-shadow: 0 8px 32px rgba(230,126,34,0.13);
+  background: #ffe0b2;
+}
+.notice-preview, .attendance-section, .salary-section, .performance-section {
+  margin-top: 32px;
+  background: #f7f9fb;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 4px rgba(230,126,34,0.03);
+}
+.notice-preview ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.notice-preview li {
+  padding: 12px 0;
+  border-bottom: 1px solid #e3e8f0;
+}
+.notice-preview li:last-child {
+  border-bottom: none;
+}
+.login-bg {
+  background: linear-gradient(120deg, #fff4e6 0%, #ffe0b2 100%);
+  min-height: 100vh;
+}
+.login-container {
+  max-width: 400px;
+  margin: 60px auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 32px rgba(230,126,34,0.07);
+  padding: 40px 32px 32px 32px;
+}
+.login-logo {
+  text-align: center;
+  font-size: 2rem;
+  color: #e67e22;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.login-form input {
+  padding: 10px 14px;
+  border: 1px solid #e3e8f0;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.login-form button {
+  background: #e67e22;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.login-form button:hover {
+  background: #ca6c10;
+}
+@media (max-width: 700px) {
+  .main-header { flex-direction: column; height: auto; padding: 12px; }
+  nav { gap: 8px; }
+  .dashboard { padding: 16px; }
+  .quick-links { flex-direction: column; gap: 12px; }
+}

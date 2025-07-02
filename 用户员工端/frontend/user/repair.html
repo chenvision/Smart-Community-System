@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>报修服务 - 智慧社区</title>
+  <link rel="stylesheet" href="/user/css/user-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🏡 智慧社区</div>
+    <nav>
+      <a href="/user/index.html">首页</a>
+      <a href="/user/notice.html">公告</a>
+      <a href="/user/repair.html" class="active">报修</a>
+      <a href="/user/activity.html">活动</a>
+      <a href="/user/map.html">地图</a>
+      <a href="/user/profile.html">个人中心</a>
+    </nav>
+    <div class="user-avatar" id="userAvatar"></div>
+  </header>
+  <main>
+    <section class="repair-form-section">
+      <h2>报修申请</h2>
+      <form id="repairForm">
+        <label>报修项目：<input type="text" name="item" required></label>
+        <label>描述：<textarea name="desc" required></textarea></label>
+        <label>上传图片：<input type="file" name="images" accept="image/*" multiple></label>
+        <button type="submit">提交报修</button>
+      </form>
+    </section>
+    <section class="repair-status-section">
+      <h2>报修进度</h2>
+      <div class="repair-progress">
+        <h3>进度</h3>
+        <div id="repairStatus">[报修状态占位]</div>
+        <div id="repairProgressBar">[报修流程进度条占位]</div>
+      </div>
+    </section>
+    <section class="repair-history-section">
+      <h2>历史报修记录</h2>
+      <ul id="repairHistory"></ul>
+    </section>
+  </main>
+  <footer>智慧社区 2025</footer>
+  <script src="/user/js/user/repair.js"></script>
+</body>
+</html>

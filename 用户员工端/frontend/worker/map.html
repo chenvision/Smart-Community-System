@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地图导航 - 智慧社区工单</title>
+  <link rel="stylesheet" href="../css/worker-theme.css">
+  <!-- 地图SDK可根据需要引入 -->
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🛠️ 智慧社区工单</div>
+    <nav>
+      <a href="index.html">工作台</a>
+      <a href="task.html">任务中心</a>
+      <a href="map.html" class="active">地图导航</a>
+      <a href="login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="worker-avatar" id="workerAvatar"></div>
+    <div class="location-report-section">
+      <h3>位置自动上报</h3>
+      <div id="locationReportStatus">[位置上报状态/提示]</div>
+    </div>
+  </header>
+  <main>
+    <section class="map-section">
+      <h2>任务地图导航</h2>
+      <div id="workerMap" class="map-container">[地图模块占位，可接入高德/百度/腾讯地图JS SDK]</div>
+      <div class="map-legend">
+        <span class="legend-item legend-user">● 用户</span>
+        <span class="legend-item legend-worker">● 我的位置</span>
+        <span class="legend-item legend-task">● 任务</span>
+      </div>
+      <div id="routeInfo"></div>
+    </section>
+  </main>
+  <footer>智慧社区工单 © 2025</footer>
+  <script src="../js/worker/map.js"></script>
+</body>
+</html>

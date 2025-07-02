@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>修理工工作台 - 智慧社区</title>
+  <link rel="stylesheet" href="../css/worker-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🛠️ 智慧社区工单</div>
+    <nav>
+      <a href="index.html">工作台</a>
+      <a href="task.html">任务中心</a>
+      <a href="map.html">地图导航</a>
+      <a href="login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="worker-avatar" id="workerAvatar"></div>
+  </header>
+  <main>
+    <section class="dashboard">
+      <h1>欢迎，修理工</h1>
+      <div class="quick-links">
+        <a href="task.html" class="card">任务中心</a>
+        <a href="map.html" class="card">地图导航</a>
+      </div>
+      <div class="task-preview">
+        <h2>待处理任务</h2>
+        <ul id="taskPreview"></ul>
+      </div>
+    </section>
+  </main>
+  <footer>智慧社区工单 © 2025</footer>
+  <script src="../js/worker/index.js"></script>
+</body>
+</html>

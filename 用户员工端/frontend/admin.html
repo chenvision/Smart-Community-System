@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧社区管理系统 - 后台总览</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@4.24.13/dist/antd.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        body { background: #f5f6fa; }
+        #adminRoot { min-height: 100vh; }
+        .ant-layout-sider { background: #001529; }
+        .ant-layout-header { background: #fff; padding: 0 24px; box-shadow: 0 2px 8px #f0f1f2; }
+        .ant-layout-content { margin: 24px 16px 0; }
+        .dashboard-card { margin-right: 16px; margin-bottom: 16px; display: inline-block; width: 220px; }
+        .dashboard-row { margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+<div id="adminRoot"></div>
+<script src="js/api.js"></script>
+<script src="js/user.js"></script>
+<script>
+// 动态菜单权限控制
+window.addEventListener('DOMContentLoaded', function() {
+    // 兼容user对象存储
+    let userStr = localStorage.getItem('user');
+    let user = {};
+    try {
+        if (!userStr || typeof userStr !== 'string') throw new Error('empty');
+        user = JSON.parse(userStr);
+        if (!user || typeof user !== 'object') throw new Error('not object');
+    } catch (e) {
+        user = {};
+        localStorage.removeItem('user');
+    }
+    const token = user.token;
+    const role = user.role;
+    if (!token) {
+        window.location.href = '/login.html'; // 跳转到根目录下的登录页
+        return;
+    }
+    // 例如：普通用户隐藏员工管理、审批、统计等菜单
+    if (role !== 'admin') {
+        document.querySelectorAll('.menu-admin,.menu-hr,.menu-approval,.menu-stat').forEach(el => el.style.display = 'none');
+    }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/antd@4.24.13/dist/antd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+const { useState, useEffect } = React;
+const { Layout, Menu, Breadcrumb, Card, Row, Col, Progress, Table, Statistic, Modal, Input, message } = antd;
+const { Header, Content, Sider } = Layout;
+
+const modules = [
+    { key: 'dashboard', label: '总览', icon: 'dashboard' },
+    { key: 'announcement', label: '社区公告', icon: 'notification' },
+    { key: 'repair', label: '报修反馈', icon: 'tool' },
+    { key: 'activity', label: '社区活动', icon: 'smile' },
+    { key: 'employee', label: '员工管理', icon: 'user' },
+    { key: 'attendance', label: '考勤管理', icon: 'calendar' },
+    { key: 'performance', label: '绩效评估', icon: 'star' },
+    { key: 'salary', label: '工资管理', icon: 'pay-circle' },
+    { key: 'approval', label: '审批流', icon: 'audit' },
+    { key: 'property', label: '物业管理', icon: 'home' },
+    { key: 'join', label: '物业加盟', icon: 'plus-square' },
+    { key: 'stat', label: '统计分析', icon: 'bar-chart' },
+    { key: 'map', label: '地图管理', icon: 'environment' },
+];
+
+// === 审批流 React 组件 ===
+function ApprovalPanel() {
+    const [list, setList] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [form, setForm] = useState({title:'', applicant:'', type:'', remark:''});
+    const [editItem, setEditItem] = useState(null);
+    const [statusOptions] = useState(['待审批','已通过','已拒绝']);
+    const [typeOptions] = useState(['请假','报销','加班','其他']);
+    useEffect(()=>{ fetchList(); },[]);
+    function fetchList() {
+        setLoading(true);
+        fetch('http://localhost:5000/api/approval').then(r=>r.json()).then(res=>{
+            setList(res.approval||[]);
+            setLoading(false);
+        }).catch(()=>setLoading(false));
+    }
+    function handleAdd() {
+        setEditItem(null);
+        setForm({title:'', applicant:'', type:'', remark:''});
+        setModalOpen(true);
+    }
+    function handleEdit(item) {
+        setEditItem(item);
+        setForm({...item});
+        setModalOpen(true);
+    }
+    function handleDelete(id) {
+        Modal.confirm({title:'确认删除？', onOk(){
+            fetch('http://localhost:5000/api/approval/'+id, {method:'DELETE'}).then(r=>r.json()).then(res=>{
+                message.info(res.msg||'删除成功');
+                if(res.success) fetchList();
+            });
+        }});
+    }
+    function handleOk() {
+        if(!form.title||!form.applicant||!form.type){ message.error('请填写完整'); return; }
+        setSaving(true);
+        let req;
+        if(editItem && editItem.id){
+            req = fetch('http://localhost:5000/api/approval/'+editItem.id, {
+                method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(form)
+            });
+        }else{
+            req = fetch('http://localhost:5000/api/approval', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(form)
+            });
+        }
+        req.then(r=>r.json()).then(res=>{
+            setSaving(false);
+            message.info(res.msg||'保存完成');
+            if(res.success) {
+                setModalOpen(false);
+                setForm({title:'', applicant:'', type:'', remark:''});
+                fetchList();
+            }
+        }).catch(()=>{
+            setSaving(false);
+            message.error('网络异常');
+        });
+    }
+    const columns = [
+        {title:'ID', dataIndex:'id', key:'id', width:60},
+        {title:'标题', dataIndex:'title', key:'title', width:160},
+        {title:'申请人', dataIndex:'applicant', key:'applicant', width:100},
+        {title:'类型', dataIndex:'type', key:'type', width:80},
+        {title:'状态', dataIndex:'status', key:'status', width:80},
+        {title:'创建时间', dataIndex:'created_at', key:'created_at', width:140},
+        {title:'备注', dataIndex:'remark', key:'remark', width:180},
+        {title:'操作', key:'action', width:140, render:(_,row)=>React.createElement('span',null,
+            React.createElement('a', {onClick:()=>handleEdit(row), style:{marginRight:16}}, '编辑'),
+            React.createElement('a', {onClick:()=>handleDelete(row.id), style:{color:'#f5222d'}}, '删除')
+        )}
+    ];
+    return React.createElement('div', {className:'module-main'},
+        React.createElement('div', {className:'module-title', style:{fontSize:20, fontWeight:600, marginBottom:12}}, '审批流'),
+        React.createElement('div', {className:'module-actions', style:{marginBottom:16}},
+            React.createElement('button', {className:'module-btn', onClick:handleAdd, style:{marginRight:12}}, '➕ 新增审批'),
+            React.createElement('button', {className:'module-btn', onClick:fetchList}, '🔄 刷新')
+        ),
+        React.createElement(Table, {
+            columns: columns,
+            dataSource: list,
+            rowKey: 'id',
+            loading: loading,
+            bordered: true,
+            pagination: {pageSize:10, showTotal:t=>`共${t}条`}
+        }),
+        React.createElement(Modal, {
+            title: editItem ? '编辑审批' : '新增审批',
+            visible: modalOpen,
+            onCancel: ()=>setModalOpen(false),
+            onOk: handleOk,
+            confirmLoading: saving,
+            okText: '保存',
+            cancelText: '取消'
+        },
+            React.createElement('form', {className:'module-form', style:{marginTop:12}},
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '标题:',
+                    React.createElement(Input, {
+                        value: form.title,
+                        onChange: e=>setForm(f=>({...f, title:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '申请人:',
+                    React.createElement(Input, {
+                        value: form.applicant,
+                        onChange: e=>setForm(f=>({...f, applicant:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '类型:',
+                    React.createElement('select', {
+                        value: form.type,
+                        onChange: e=>setForm(f=>({...f, type:e.target.value}))
+                    },
+                        typeOptions.map(opt=>React.createElement('option', {key:opt, value:opt}, opt))
+                    )
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '备注:',
+                    React.createElement(Input, {
+                        value: form.remark,
+                        onChange: e=>setForm(f=>({...f, remark:e.target.value}))
+                    })
+                )
+            )
+        )
+    );
+}
+
+// === 注册审批流模块到主应用 ===
+// 在 AdminApp 组件的 render 主体内容切换处增加：
+// case 'approval': return React.createElement(ApprovalPanel);
+
+
+function DashboardCards() {
+    const [stats, setStats] = useState({ emp: 0, att: 0, act: 0, repair: 0, join: 0 });
+    useEffect(() => {
+        fetch('http://localhost:5000/api/employees').then(r=>r.json()).then(d=>setStats(s=>({...s, emp:d.employees.length})));
+        fetch('http://localhost:5000/api/attendance').then(r=>r.json()).then(d=>setStats(s=>({...s, att:d.attendance.length})));
+        fetch('http://localhost:5000/api/activity').then(r=>r.json()).then(d=>setStats(s=>({...s, act:d.activity?d.activity.length:0})));
+        fetch('http://localhost:5000/api/repair').then(r=>r.json()).then(d=>setStats(s=>({...s, repair:d.repairs?d.repairs.length:0})));
+        fetch('http://localhost:5000/api/property_join').then(r=>r.json()).then(d=>setStats(s=>({...s, join:d.property_join.length})));
+    }, []);
+    return React.createElement(Row, {className: "dashboard-row"},
+        React.createElement(Card, {className: "dashboard-card", title: "员工总数"},
+            React.createElement(Statistic, {value: stats.emp, suffix: "人"})
+        ),
+        React.createElement(Card, {className: "dashboard-card", title: "考勤记录"},
+            React.createElement(Statistic, {value: stats.att, suffix: "条"})
+        ),
+        React.createElement(Card, {className: "dashboard-card", title: "活动数量"},
+            React.createElement(Statistic, {value: stats.act, suffix: "个"})
+        ),
+        React.createElement(Card, {className: "dashboard-card", title: "报修反馈"},
+            React.createElement(Statistic, {value: stats.repair, suffix: "条"})
+        ),
+        React.createElement(Card, {className: "dashboard-card", title: "物业加盟"},
+            React.createElement(Statistic, {value: stats.join, suffix: "家"})
+        )
+    );
+}
+
+function ChartPanel() {
+    useEffect(()=>{
+        const chart = echarts.init(document.getElementById('mainChart'));
+        chart.setOption({
+            title: { text: '业务数据统计' },
+            tooltip: {},
+            legend: { data:['数量'] },
+            xAxis: { data: ['员工','考勤','活动','报修','加盟'] },
+            yAxis: {},
+            series: [{ name:'数量', type:'bar', data:[5,10,8,6,3] }]
+        });
+        return ()=>chart.dispose();
+    },[]);
+    return React.createElement('div', {id:'mainChart', style:{height:320, background:'#fff', borderRadius:8}});
+}
+
+function AdminApp() {
+    const [collapsed, setCollapsed] = useState(false);
+    const [selectedKey, setSelectedKey] = useState('dashboard');
+    const [pwdModalOpen, setPwdModalOpen] = useState(false);
+    const [oldPwd, setOldPwd] = useState('');
+    const [newPwd, setNewPwd] = useState('');
+    const [loadingPwd, setLoadingPwd] = useState(false);
+    function handleChangePwd() {
+        setLoadingPwd(true);
+        const user = JSON.parse(localStorage.getItem('user')||'{}');
+        fetch('http://localhost:5000/api/change_password', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({user_id:user.id, old_password:oldPwd, new_password:newPwd})
+        }).then(r=>r.json()).then(res=>{
+            setLoadingPwd(false);
+            if(res.success){
+                message.success('密码修改成功，请重新登录！');
+                setPwdModalOpen(false);
+                setTimeout(()=>{
+                    localStorage.removeItem('user');
+                    window.location.href = '/login.html';
+                }, 1200);
+            }else{
+                message.error(res.msg||'修改失败');
+            }
+        }).catch(()=>{
+            setLoadingPwd(false);
+            message.error('网络异常');
+        });
+    }
+    return React.createElement(Layout, {id:'adminRoot'},
+        React.createElement(Modal, {
+            title: '修改密码',
+            visible: pwdModalOpen,
+            onCancel: ()=>setPwdModalOpen(false),
+            onOk: handleChangePwd,
+            confirmLoading: loadingPwd,
+            okText: '提交',
+            cancelText: '取消'
+        },
+            React.createElement('div', null,
+                React.createElement(Input.Password, {
+                    placeholder: '请输入旧密码',
+                    value: oldPwd,
+                    onChange: e=>setOldPwd(e.target.value),
+                    style:{marginBottom:16}
+                }),
+                React.createElement(Input.Password, {
+                    placeholder: '请输入新密码',
+                    value: newPwd,
+                    onChange: e=>setNewPwd(e.target.value)
+                })
+            )
+        ),
+        React.createElement(Sider, {
+            collapsible: true,
+            collapsed: collapsed,
+            onCollapse: setCollapsed,
+            width: 200
+        },
+            React.createElement('div', {
+                style: {height:64, background:'#001529', color:'#fff', textAlign:'center', lineHeight:'64px', fontSize:20, letterSpacing:2}
+            }, '智慧社区'),
+            React.createElement(Menu, {
+                theme: 'dark',
+                mode: 'inline',
+                selectedKeys: [selectedKey],
+                onClick: e => setSelectedKey(e.key)
+            },
+                modules.map(m => React.createElement(Menu.Item, {
+                    key: m.key,
+                    icon: React.createElement('i', {className: `anticon anticon-${m.icon}`})
+                }, m.label))
+            )
+        ),
+        React.createElement(Layout, null,
+            React.createElement(Header, {
+                style: {background:'rgba(255,255,255,0.95)',backdropFilter:'blur(8px)',padding:'0 32px',display:'flex',alignItems:'center',justifyContent:'space-between',boxShadow:'0 2px 8px #e4e6ef'}
+            },
+                React.createElement('span', {style:{fontSize:22,fontWeight:700,letterSpacing:2,color:'#222'}}, '智慧社区管理系统后台'),
+                React.createElement('div', {style:{display:'flex',alignItems:'center',gap:12}},
+    React.createElement('span', {style:{fontWeight:500,color:'#555'}}, '管理员'),
+    React.createElement('img', {src:'https://cdn.jsdelivr.net/gh/ant-design/ant-design-icons/packages/icons-react/src/asn/UserOutlined.svg', style:{width:36,height:36,borderRadius:'50%',background:'#f0f2f5',border:'1px solid #eee'}}),
+    React.createElement('button', {
+        onClick:()=>setPwdModalOpen(true),
+        style:{marginLeft:16,padding:'4px 16px',border:'1px solid #ddd',borderRadius:4,background:'#fff',cursor:'pointer'}
+    }, '修改密码'),
+    React.createElement('button', {onClick:logout, style:{marginLeft:8,padding:'4px 16px',border:'1px solid #ddd',borderRadius:4,background:'#fff',cursor:'pointer'}}, '退出登录')
+)
+            ),
+            React.createElement(Content, {style:{margin:24}},
+                selectedKey==='dashboard' && React.createElement(React.Fragment, null,
+                    React.createElement(Breadcrumb, {style:{marginBottom:16}},
+                        React.createElement(Breadcrumb.Item, null, '后台总览')
+                    ),
+                    React.createElement(DashboardCards, null),
+                    React.createElement(ChartPanel, null)
+                ),
+                selectedKey==='announcement' ? React.createElement(AnnouncementPanel, null) : null,
+                selectedKey==='repair' ? React.createElement(RepairPanel, null) : null,
+                selectedKey==='activity' ? React.createElement('iframe', {src:'activity.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='employee' ? React.createElement('iframe', {src:'employee.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='attendance' ? React.createElement(AttendancePanel, null) : null,
+                selectedKey==='performance' ? React.createElement(PerformancePanel, null) : null,
+                selectedKey==='salary' ? React.createElement('iframe', {src:'salary.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='approval' ? React.createElement(ApprovalPanel, null) : null,
+                selectedKey==='property' ? React.createElement('iframe', {src:'property.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='join' ? React.createElement('iframe', {src:'join.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='stat' ? React.createElement('iframe', {src:'stat.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null,
+                selectedKey==='map' ? React.createElement('iframe', {src:'map.html', style:{width:'100%',height:'80vh',border:'none',background:'#fff'}}) : null
+            )
+        )
+    );
+}
+// 公告管理 React 组件
+function AnnouncementPanel() {
+    const [list, setList] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
+    const [form, setForm] = useState({title:'',content:''});
+    const [editItem, setEditItem] = useState(null);
+    const [msg, setMsg] = useState('');
+    useEffect(()=>{ fetchList(); },[]);
+    function fetchList() {
+        setLoading(true);
+        fetch('http://localhost:5000/api/announcements').then(r=>r.json()).then(res=>{
+            setList(res.announcements||[]); setLoading(false);
+        });
+    }
+    function handlePublish() {
+        setMsg('');
+        fetch('http://localhost:5000/api/announcements', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(form)
+        }).then(r=>r.json()).then(res=>{
+            setMsg(res.msg);
+            if(res.success){ setModalOpen(false); setForm({title:'',content:''}); fetchList(); }
+        });
+    }
+    function handleDelete(id) {
+        if(!window.confirm('确定要删除该公告吗？')) return;
+        fetch(`http://localhost:5000/api/announcements/${id}`,{method:'DELETE'}).then(r=>r.json()).then(res=>{
+            alert(res.msg); fetchList();
+        });
+    }
+    function handleEditSave() {
+        fetch(`/api/announcements/${editItem.id}`,{
+            method:'PUT',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({title:form.title,content:form.content})
+        }).then(r=>r.json()).then(res=>{
+            setMsg(res.msg);
+            if(res.success){ setEditOpen(false); setEditItem(null); setForm({title:'',content:''}); fetchList(); }
+        });
+    }
+    return React.createElement('div',null,
+        React.createElement('div',{className:'module-title',style:{fontSize:20,fontWeight:600,marginBottom:12}},'社区公告'),
+        React.createElement('button',{
+            className:'module-btn',style:{marginBottom:16},onClick:()=>{setModalOpen(true);setForm({title:'',content:''});setMsg('');}
+        },'➕ 发布新公告'),
+        React.createElement('table',{className:'module-table',style:{width:'100%',background:'#fff'}},
+            React.createElement('thead',null,
+                React.createElement('tr',null,
+                    React.createElement('th',null,'ID'),
+                    React.createElement('th',null,'标题'),
+                    React.createElement('th',null,'内容'),
+                    React.createElement('th',null,'发布时间'),
+                    React.createElement('th',null,'操作')
+                )
+            ),
+            React.createElement('tbody',null,
+                loading ? React.createElement('tr',null,
+                    React.createElement('td',{colSpan:5,style:{textAlign:'center'}},'加载中...')
+                ) :
+                list.length===0 ? React.createElement('tr',null,
+                    React.createElement('td',{colSpan:5,style:{textAlign:'center'}},'暂无公告')
+                ) :
+                list.map(a=>React.createElement('tr',{key:a.id},
+                    React.createElement('td',null,a.id),
+                    React.createElement('td',null,a.title),
+                    React.createElement('td',null,a.content),
+                    React.createElement('td',null,a.created_at),
+                    React.createElement('td',null,
+                        React.createElement('button',{onClick:()=>{setEditOpen(true);setEditItem(a);setForm({title:a.title,content:a.content});setMsg('');},style:{marginRight:8}},'编辑'),
+                        React.createElement('button',{onClick:()=>handleDelete(a.id)},'删除')
+                    )
+                ))
+            )
+        ),
+        // 发布弹窗
+        modalOpen && React.createElement('div',{
+            style:{position:'fixed',left:0,top:0,right:0,bottom:0,background:'rgba(0,0,0,0.18)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}
+        },
+            React.createElement('div',{
+                style:{background:'#fff',padding:32,borderRadius:8,minWidth:320,boxShadow:'0 2px 12px #888'}
+            },
+                React.createElement('h3',null,'发布公告'),
+                React.createElement('div',null,
+                    React.createElement('input',{
+                        placeholder:'标题',style:{width:'90%',marginBottom:12},
+                        value:form.title,onChange:e=>setForm(f=>({...f,title:e.target.value}))
+                    }),
+                    React.createElement('br'),
+                    React.createElement('textarea',{
+                        placeholder:'内容',style:{width:'90%',minHeight:60,marginBottom:16},
+                        value:form.content,onChange:e=>setForm(f=>({...f,content:e.target.value}))
+                    })
+                ),
+                React.createElement('div',null,
+                    React.createElement('button',{className:'module-btn',onClick:handlePublish,style:{marginRight:12}},'发布'),
+                    React.createElement('button',{className:'module-btn',onClick:()=>setModalOpen(false)},'取消')
+                ),
+                React.createElement('div',{style:{color:'#d00',marginTop:8}},msg)
+            )
+        ),
+        // 编辑弹窗
+        editOpen && React.createElement('div',{
+            style:{position:'fixed',left:0,top:0,right:0,bottom:0,background:'rgba(0,0,0,0.18)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}
+        },
+            React.createElement('div',{
+                style:{background:'#fff',padding:32,borderRadius:8,minWidth:320,boxShadow:'0 2px 12px #888'}
+            },
+                React.createElement('h3',null,'编辑公告'),
+                React.createElement('div',null,
+                    React.createElement('input',{
+                        placeholder:'标题',style:{width:'90%',marginBottom:12},
+                        value:form.title,onChange:e=>setForm(f=>({...f,title:e.target.value}))
+                    }),
+                    React.createElement('br'),
+                    React.createElement('textarea',{
+                        placeholder:'内容',style:{width:'90%',minHeight:60,marginBottom:16},
+                        value:form.content,onChange:e=>setForm(f=>({...f,content:e.target.value}))
+                    })
+                ),
+                React.createElement('div',null,
+                    React.createElement('button',{className:'module-btn',onClick:handleEditSave,style:{marginRight:12}},'保存'),
+                    React.createElement('button',{className:'module-btn',onClick:()=>setEditOpen(false)},'取消')
+                ),
+                React.createElement('div',{style:{color:'#d00',marginTop:8}},msg)
+            )
+        )
+    );
+}
+
+// 报修反馈 React 组件
+function RepairPanel() {
+    const [list, setList] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
+    const [form, setForm] = useState({description:'', status:'待处理'});
+    const [editItem, setEditItem] = useState(null);
+    const [msg, setMsg] = useState('');
+    function getUserId() {
+        try {
+            const user = JSON.parse(localStorage.getItem('user')||'{}');
+            return user.id;
+        } catch { return null; }
+    }
+    useEffect(()=>{ fetchList(); },[]);
+    function fetchList() {
+        setLoading(true);
+        fetch('http://localhost:5000/api/repair').then(r=>r.json()).then(res=>{
+            setList(res.repairs||[]); setLoading(false);
+        });
+    }
+    function handlePublish() {
+        setMsg('');
+        const userId = getUserId();
+        if (!userId) { setMsg('请先登录'); return; }
+        fetch('http://localhost:5000/api/repair', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({user_id:userId, description:form.description})
+        }).then(r=>r.json()).then(res=>{
+            setMsg(res.msg);
+            if(res.success){ setModalOpen(false); setForm({description:'',status:'待处理'}); fetchList(); }
+        });
+    }
+    function handleDelete(id) {
+        if(!window.confirm('确定要删除该报修吗？')) return;
+        fetch(`http://localhost:5000/api/repair/${id}`, {method:'DELETE'}).then(r=>r.json()).then(res=>{
+            setMsg(res.msg); fetchList();
+        });
+    }
+    function handleEditSave() {
+        fetch(`http://localhost:5000/api/repair/${editItem.id}`, {
+            method:'PUT', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({description:form.description, status:form.status})
+        }).then(r=>r.json()).then(res=>{
+            setMsg(res.msg);
+            if(res.success){ setEditOpen(false); setEditItem(null); fetchList(); }
+        });
+    }
+    return React.createElement('div', {style:{background:'#fff',borderRadius:8,padding:24}},
+        React.createElement('h2', {style:{marginBottom:16}}, '报修反馈'),
+        React.createElement('button', {className:'module-btn', onClick:()=>{setModalOpen(true);setForm({description:'',status:'待处理'});setMsg('');}, style:{marginBottom:16}}, '发布报修'),
+        React.createElement('table', {className:'module-table', style:{width:'100%',marginBottom:12}},
+            React.createElement('thead', null,
+                React.createElement('tr', null,
+                    React.createElement('th', null, 'ID'),
+                    React.createElement('th', null, '用户ID'),
+                    React.createElement('th', null, '描述'),
+                    React.createElement('th', null, '状态'),
+                    React.createElement('th', null, '时间'),
+                    React.createElement('th', null, '操作')
+                )
+            ),
+            React.createElement('tbody', null,
+                loading ? React.createElement('tr',null,React.createElement('td',{colSpan:6,style:{textAlign:'center'}},'加载中...')) :
+                list.length===0 ? React.createElement('tr',null,React.createElement('td',{colSpan:6,style:{textAlign:'center'}},'暂无报修')) :
+                list.map(r=>React.createElement('tr',{key:r.id},
+                    React.createElement('td',null,r.id),
+                    React.createElement('td',null,r.user_id),
+                    React.createElement('td',null,r.description),
+                    React.createElement('td',null,r.status),
+                    React.createElement('td',null,r.created_at),
+                    React.createElement('td',null,
+                        React.createElement('button',{onClick:()=>{setEditOpen(true);setEditItem(r);setForm({description:r.description,status:r.status});setMsg('');},style:{marginRight:8}},'编辑'),
+                        React.createElement('button',{onClick:()=>handleDelete(r.id)},'删除')
+                    )
+                ))
+            )
+        ),
+        // 发布弹窗
+        modalOpen && React.createElement('div',{
+            style:{position:'fixed',left:0,top:0,right:0,bottom:0,background:'rgba(0,0,0,0.18)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}
+        },
+            React.createElement('div',{
+                style:{background:'#fff',padding:32,borderRadius:8,minWidth:320,boxShadow:'0 2px 12px #888'}
+            },
+                React.createElement('h3',null,'发布报修'),
+                React.createElement('div',null,
+                    React.createElement('textarea',{
+                        placeholder:'描述',style:{width:'90%',minHeight:60,marginBottom:16},
+                        value:form.description,onChange:e=>setForm(f=>({...f,description:e.target.value}))
+                    })
+                ),
+                React.createElement('div',null,
+                    React.createElement('button',{className:'module-btn',onClick:handlePublish,style:{marginRight:12}},'发布'),
+                    React.createElement('button',{className:'module-btn',onClick:()=>setModalOpen(false)},'取消')
+                ),
+                React.createElement('div',{style:{color:'#d00',marginTop:8}},msg)
+            )
+        ),
+        // 编辑弹窗
+        editOpen && React.createElement('div',{
+            style:{position:'fixed',left:0,top:0,right:0,bottom:0,background:'rgba(0,0,0,0.18)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}
+        },
+            React.createElement('div',{
+                style:{background:'#fff',padding:32,borderRadius:8,minWidth:320,boxShadow:'0 2px 12px #888'}
+            },
+                React.createElement('h3',null,'编辑报修'),
+                React.createElement('div',null,
+                    React.createElement('textarea',{
+                        placeholder:'描述',style:{width:'90%',minHeight:60,marginBottom:16},
+                        value:form.description,onChange:e=>setForm(f=>({...f,description:e.target.value}))
+                    }),
+                    React.createElement('br'),
+                    React.createElement('input',{
+                        placeholder:'状态',style:{width:'90%',marginBottom:12},
+                        value:form.status,onChange:e=>setForm(f=>({...f,status:e.target.value}))
+                    })
+                ),
+                React.createElement('div',null,
+                    React.createElement('button',{className:'module-btn',onClick:handleEditSave,style:{marginRight:12}},'保存'),
+                    React.createElement('button',{className:'module-btn',onClick:()=>setEditOpen(false)},'取消')
+                ),
+                React.createElement('div',{style:{color:'#d00',marginTop:8}},msg)
+            )
+        )
+    );
+}
+
+// 考勤管理 React 组件
+function AttendancePanel() {
+    const [list, setList] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editItem, setEditItem] = useState(null);
+    const [form, setForm] = useState({employee_id:'',date:'',status:'上班',remark:''});
+    const [saving, setSaving] = useState(false);
+    useEffect(()=>{ fetchList(); },[]);
+    function fetchList() {
+        setLoading(true);
+        fetch('http://localhost:5000/api/attendance')
+            .then(r=>r.json())
+            .then(res=>{
+                setList(res.attendance||[]); setLoading(false);
+            });
+    }
+    function handleAdd() {
+        setEditItem(null);
+        setForm({employee_id:'',date:'',status:'上班',remark:''});
+        setModalOpen(true);
+    }
+    function handleEdit(item) {
+        setEditItem(item);
+        setForm({
+            employee_id: item.employee_id,
+            date: item.date,
+            status: item.status,
+            remark: item.remark||''
+        });
+        setModalOpen(true);
+    }
+    function handleDelete(id) {
+        Modal.confirm({
+            title: '确定要删除该考勤记录吗？',
+            onOk: ()=>{
+                fetch(`http://localhost:5000/api/attendance/${id}`,{method:'DELETE'})
+                    .then(r=>r.json()).then(res=>{
+                        message.info(res.msg||'删除完成');
+                        fetchList();
+                    });
+            }
+        });
+    }
+    function handleOk() {
+        if(!form.employee_id||!form.date||!form.status) {
+            message.warning('员工ID、日期、类型不能为空'); return;
+        }
+        setSaving(true);
+        const data = {
+            employee_id: form.employee_id,
+            date: form.date,
+            status: form.status,
+            remark: form.remark
+        };
+        let req;
+        if(editItem && editItem.id) {
+            req = fetch(`http://localhost:5000/api/attendance/${editItem.id}`,{
+                method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+            });
+        } else {
+            req = fetch('http://localhost:5000/api/attendance',{
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+            });
+        }
+        req.then(r=>r.json()).then(res=>{
+            setSaving(false);
+            message.info(res.msg||'保存完成');
+            if(res.success) {
+                setModalOpen(false);
+                setForm({employee_id:'',date:'',status:'上班',remark:''});
+                fetchList();
+            }
+        }).catch(()=>{
+            setSaving(false);
+            message.error('网络异常');
+        });
+    }
+    const columns = [
+        {title:'ID', dataIndex:'id', key:'id', width:60},
+        {title:'员工ID', dataIndex:'employee_id', key:'employee_id', width:100},
+        {title:'日期', dataIndex:'date', key:'date', width:120},
+        {title:'类型', dataIndex:'status', key:'status', width:100},
+        {title:'备注', dataIndex:'remark', key:'remark', width:180},
+        {title:'操作', key:'action', width:140, render:(_,row)=>React.createElement('span',null,
+            React.createElement('a', {onClick:()=>handleEdit(row), style:{marginRight:16}}, '编辑'),
+            React.createElement('a', {onClick:()=>handleDelete(row.id), style:{color:'#f5222d'}}, '删除')
+        )}
+    ];
+    return React.createElement('div', {className:'module-main'},
+        React.createElement('div', {className:'module-title', style:{fontSize:20, fontWeight:600, marginBottom:12}}, '考勤管理'),
+        React.createElement('div', {className:'module-actions', style:{marginBottom:16}},
+            React.createElement('button', {className:'module-btn', onClick:handleAdd, style:{marginRight:12}}, '➕ 新增考勤'),
+            React.createElement('button', {className:'module-btn', onClick:fetchList}, '🔄 刷新')
+        ),
+        React.createElement(Table, {
+            columns: columns,
+            dataSource: list,
+            rowKey: 'id',
+            loading: loading,
+            bordered: true,
+            pagination: {pageSize:10, showTotal:t=>`共${t}条`}
+        }),
+        React.createElement(Modal, {
+            title: editItem ? '编辑考勤' : '新增考勤',
+            visible: modalOpen,
+            onCancel: ()=>setModalOpen(false),
+            onOk: handleOk,
+            confirmLoading: saving,
+            okText: '保存',
+            cancelText: '取消'
+        },
+            React.createElement('form', {className:'module-form', style:{marginTop:12}},
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '员工ID:',
+                    React.createElement(Input, {
+                        value: form.employee_id,
+                        onChange: e=>setForm(f=>({...f, employee_id:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '日期:',
+                    React.createElement(Input, {
+                        type:'date',
+                        value: form.date,
+                        onChange: e=>setForm(f=>({...f, date:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '类型:',
+                    React.createElement('select', {
+                        value: form.status,
+                        onChange: e=>setForm(f=>({...f, status:e.target.value}))
+                    },
+                        React.createElement('option', {value:'上班'}, '上班'),
+                        React.createElement('option', {value:'下班'}, '下班'),
+                        React.createElement('option', {value:'请假'}, '请假'),
+                        React.createElement('option', {value:'加班'}, '加班')
+                    )
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '备注:',
+                    React.createElement(Input, {
+                        value: form.remark,
+                        onChange: e=>setForm(f=>({...f, remark:e.target.value}))
+                    })
+                )
+            )
+        )
+    );
+}
+
+// 绩效管理 React 组件
+function PerformancePanel() {
+    const [list, setList] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editItem, setEditItem] = useState(null);
+    const [form, setForm] = useState({employee_id:'',month:'',score:'',remark:''});
+    const [saving, setSaving] = useState(false);
+    useEffect(()=>{ fetchList(); },[]);
+    function fetchList() {
+        setLoading(true);
+        fetch('http://localhost:5000/api/performance')
+            .then(r=>r.json())
+            .then(res=>{
+                setList(res.performance||[]); setLoading(false);
+            });
+    }
+    function handleAdd() {
+        setEditItem(null);
+        setForm({employee_id:'',month:'',score:'',remark:''});
+        setModalOpen(true);
+    }
+    function handleEdit(item) {
+        setEditItem(item);
+        setForm({
+            employee_id: item.employee_id,
+            month: item.period||item.month||'',
+            score: item.score||'',
+            remark: item.detail||item.remark||''
+        });
+        setModalOpen(true);
+    }
+    function handleDelete(id) {
+        Modal.confirm({
+            title: '确定要删除该绩效记录吗？',
+            onOk: ()=>{
+                fetch(`http://localhost:5000/api/performance/${id}`,{method:'DELETE'})
+                    .then(r=>r.json()).then(res=>{
+                        message.info(res.msg||'删除完成');
+                        fetchList();
+                    });
+            }
+        });
+    }
+    function handleOk() {
+        if(!form.employee_id||!form.month||!form.score) {
+            message.warning('员工ID、月份、绩效分不能为空'); return;
+        }
+        setSaving(true);
+        const data = {
+            employee_id: form.employee_id,
+            month: form.month,
+            score: form.score,
+            remark: form.remark
+        };
+        let req;
+        if(editItem && editItem.id) {
+            req = fetch(`http://localhost:5000/api/performance/${editItem.id}`,{
+                method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+            });
+        } else {
+            req = fetch('http://localhost:5000/api/performance',{
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+            });
+        }
+        req.then(r=>r.json()).then(res=>{
+            setSaving(false);
+            message.info(res.msg||'保存完成');
+            if(res.success) {
+                setModalOpen(false);
+                setForm({employee_id:'',month:'',score:'',remark:''});
+                fetchList();
+            }
+        }).catch(()=>{
+            setSaving(false);
+            message.error('网络异常');
+        });
+    }
+    const columns = [
+        {title:'ID', dataIndex:'id', key:'id', width:60},
+        {title:'员工ID', dataIndex:'employee_id', key:'employee_id', width:100},
+        {title:'月份', dataIndex:'period', key:'period', width:120, render:(v,row)=>row.period||row.month||''},
+        {title:'绩效分', dataIndex:'score', key:'score', width:100},
+        {title:'评语', dataIndex:'remark', key:'remark', width:180, render:(v,row)=>row.detail||row.remark||''},
+        {title:'操作', key:'action', width:140, render:(_,row)=>React.createElement('span',null,
+            React.createElement('a', {onClick:()=>handleEdit(row), style:{marginRight:16}}, '编辑'),
+            React.createElement('a', {onClick:()=>handleDelete(row.id), style:{color:'#f5222d'}}, '删除')
+        )}
+    ];
+    return React.createElement('div', {className:'module-main'},
+        React.createElement('div', {className:'module-title', style:{fontSize:20, fontWeight:600, marginBottom:12}}, '绩效评估'),
+        React.createElement('div', {className:'module-actions', style:{marginBottom:16}},
+            React.createElement('button', {className:'module-btn', onClick:handleAdd, style:{marginRight:12}}, '➕ 新增绩效'),
+            React.createElement('button', {className:'module-btn', onClick:fetchList}, '🔄 刷新')
+        ),
+        React.createElement(Table, {
+            columns: columns,
+            dataSource: list,
+            rowKey: 'id',
+            loading: loading,
+            bordered: true,
+            pagination: {pageSize:10, showTotal:t=>`共${t}条`}
+        }),
+        React.createElement(Modal, {
+            title: editItem ? '编辑绩效' : '新增绩效',
+            visible: modalOpen,
+            onCancel: ()=>setModalOpen(false),
+            onOk: handleOk,
+            confirmLoading: saving,
+            okText: '保存',
+            cancelText: '取消'
+        },
+            React.createElement('form', {className:'module-form', style:{marginTop:12}},
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '员工ID:',
+                    React.createElement(Input, {
+                        value: form.employee_id,
+                        onChange: e=>setForm(f=>({...f, employee_id:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '月份:',
+                    React.createElement(Input, {
+                        type:'month',
+                        value: form.month,
+                        onChange: e=>setForm(f=>({...f, month:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '绩效分:',
+                    React.createElement(Input, {
+                        type:'number',
+                        min:0,
+                        max:100,
+                        value: form.score,
+                        onChange: e=>setForm(f=>({...f, score:e.target.value}))
+                    })
+                ),
+                React.createElement('label', {style:{display:'block',marginBottom:8}}, '评语:',
+                    React.createElement(Input, {
+                        value: form.remark,
+                        onChange: e=>setForm(f=>({...f, remark:e.target.value}))
+                    })
+                )
+            )
+        )
+    );
+}
+
+ReactDOM.render(React.createElement(AdminApp), document.getElementById('adminRoot'));
+
+
+</script>
+</body>
+</html>

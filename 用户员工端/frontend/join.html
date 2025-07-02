@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>物业加盟管理</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+    <div class="module-main">
+    <div class="module-title">物业加盟管理</div>
+    <div class="module-actions">
+        <button id="addJoinBtn" class="module-btn" onclick="openJoinModal()">➕ 新增加盟申请</button> <button id="refreshJoinBtn" class="module-btn" onclick="loadJoins()">🔄 刷新</button>
+    </div>
+    <table id="joinTable" class="module-table">
+        <thead>
+            <tr><th>ID</th><th>物业名</th><th>联系人</th><th>电话</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div id="joinModal" class="module-modal" style="display:none;">
+        <div class="module-modal-content">
+            <span class="module-modal-close" onclick="closeJoinModal()">×</span>
+            <h3>加盟申请信息</h3>
+            <form id="joinForm" class="module-form">
+    <input type="hidden" name="id">
+    <label>物业名:<input name="property_name" required></label>
+    <label>联系人:<input name="contact" required></label>
+    <label>电话:<input name="phone" required></label>
+    <label>状态:<select name="status"><option value="待审核">待审核</option><option value="通过">通过</option><option value="退回">退回</option></select></label>
+                <input type="hidden" name="id">
+                <label>物业名:<input name="property_name" required></label>
+                <label>联系人:<input name="contact" required></label>
+                <label>电话:<input name="phone" required></label>
+                <label>状态:<select name="status"><option value="待审核">待审核</option><option value="通过">通过</option><option value="退回">退回</option></select></label>
+                <div style="margin-top:24px;display:flex;gap:18px;">
+                    <button type="submit" class="module-btn">保存</button>
+                    <button type="button" class="module-btn" onclick="closeJoinModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+    <script src="js/join.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧社区管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 800px;
+            width: 90%;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 50px;
+        }
+        
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .portal-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        
+        .portal-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .portal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .portal-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .admin-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .employee-card {
+            background: linear-gradient(135deg, #4834d4, #686de0);
+            color: white;
+        }
+        
+        .user-card {
+            background: linear-gradient(135deg, #00d2d3, #54a0ff);
+            color: white;
+        }
+        
+        .test-card {
+            background: linear-gradient(135deg, #5f27cd, #a55eea);
+            color: white;
+        }
+        
+        .status-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .status-item {
+            display: inline-block;
+            margin: 0 15px;
+            color: #666;
+        }
+        
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .online {
+            background: #28a745;
+        }
+        
+        .offline {
+            background: #dc3545;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .portal-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🏡</div>
+        <h1>智慧社区管理系统</h1>
+        <p class="subtitle">现代化社区管理解决方案</p>
+        
+        <div class="portal-grid">
+            <a href="用户员工端/frontend/admin.html" class="portal-card admin-card">
+                <span class="portal-icon">👨‍💼</span>
+                <div class="portal-title">管理员端</div>
+                <div class="portal-desc">系统管理、数据统计、权限控制</div>
+            </a>
+            
+            <a href="用户员工端/frontend/employee/index.html" class="portal-card employee-card">
+                <span class="portal-icon">👔</span>
+                <div class="portal-title">员工端</div>
+                <div class="portal-desc">工作管理、考勤打卡、绩效查看</div>
+            </a>
+            
+            <a href="用户员工端/frontend/user/index.html" class="portal-card user-card">
+                <span class="portal-icon">👥</span>
+                <div class="portal-title">用户端</div>
+                <div class="portal-desc">社区服务、报修申请、活动参与</div>
+            </a>
+            
+            <a href="test_frontend.html" class="portal-card test-card">
+                <span class="portal-icon">🧪</span>
+                <div class="portal-title">API测试</div>
+                <div class="portal-desc">接口测试、功能验证、开发调试</div>
+            </a>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot" id="backendStatus"></span>
+                后端服务: <span id="backendText">检测中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot" id="dbStatus"></span>
+                数据库: <span id="dbText">检测中...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查后端服务状态
+        async function checkBackendStatus() {
+            try {
+                const response = await fetch('http://localhost:5000/employees');
+                if (response.ok) {
+                    document.getElementById('backendStatus').className = 'status-dot online';
+                    document.getElementById('backendText').textContent = '在线';
+                    
+                    // 检查数据库
+                    const data = await response.json();
+                    if (Array.isArray(data)) {
+                        document.getElementById('dbStatus').className = 'status-dot online';
+                        document.getElementById('dbText').textContent = '正常';
+                    }
+                } else {
+                    throw new Error('Backend not responding');
+                }
+            } catch (error) {
+                document.getElementById('backendStatus').className = 'status-dot offline';
+                document.getElementById('backendText').textContent = '离线';
+                document.getElementById('dbStatus').className = 'status-dot offline';
+                document.getElementById('dbText').textContent = '无法连接';
+                
+                console.error('Backend check failed:', error);
+            }
+        }
+        
+        // 页面加载时检查状态
+        window.addEventListener('load', function() {
+            checkBackendStatus();
+            
+            // 每30秒检查一次状态
+            setInterval(checkBackendStatus, 30000);
+        });
+        
+        // 添加点击动画效果
+        document.querySelectorAll('.portal-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // 创建点击波纹效果
+                const ripple = document.createElement('div');
+                ripple.style.cssText = `
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255,255,255,0.3);
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    pointer-events: none;
+                `;
+                
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                
+                this.style.position = 'relative';
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

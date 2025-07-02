@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>物业管理 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="module-main">
+        <div class="module-title">物业管理</div>
+        <div class="module-actions">
+            <button id="addPropertyBtn" class="module-btn" onclick="openPropertyModal()">➕ 新增物业</button> <button id="refreshPropertyBtn" class="module-btn" onclick="loadProperties()">🔄 刷新</button>
+        </div>
+        <table id="propertyTable" class="module-table">
+            <thead>
+                <tr><th>ID</th><th>物业名</th><th>地址</th><th>联系人</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="propertyModal" class="module-modal" style="display:none;">
+            <div class="module-modal-content">
+                <span class="module-modal-close" onclick="closePropertyModal()">×</span>
+                <h3>物业信息</h3>
+                <form id="propertyForm" class="module-form">
+                    <input type="hidden" name="id">
+                    <label>物业名:<input name="name" required></label>
+                    <label>地址:<input name="address" required></label>
+                    <label>联系人:<input name="contact" required></label>
+                    <div style="margin-top:24px;display:flex;gap:18px;">
+                        <button type="submit" class="module-btn">保存</button>
+                        <button type="button" class="module-btn" onclick="closePropertyModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <a href="dashboard.html">返回主面板</a>
+    <script src="js/api.js"></script>
+    <script src="js/property.js"></script>
+</body>
+</html>

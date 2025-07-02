@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务中心 - 智慧社区工单</title>
+  <link rel="stylesheet" href="../css/worker-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🛠️ 智慧社区工单</div>
+    <nav>
+      <a href="index.html">工作台</a>
+      <a href="task.html" class="active">任务中心</a>
+      <a href="map.html">地图导航</a>
+      <a href="login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="worker-avatar" id="workerAvatar"></div>
+    <div class="task-detail-section" id="taskDetail">[任务详情占位]
+      <div class="task-images">
+        <h4>处理照片</h4>
+        <input type="file" name="taskImages" accept="image/*" multiple>
+        <div id="taskImagePreview">[图片预览区块]</div>
+      </div>
+      <div class="user-sign-section">
+        <h4>用户签字确认</h4>
+        <div id="userSignCanvas">[签字画布占位]</div>
+        <button id="submitSignBtn">提交签字</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="task-list-section">
+      <h2>待处理任务</h2>
+      <ul id="taskList"></ul>
+    </section>
+    <section id="taskDetailSection" class="hidden">
+      <button onclick="backToTaskList()">返回任务列表</button>
+      <h2 id="taskTitle"></h2>
+      <div id="taskContent"></div>
+      <div id="taskMeta"></div>
+      <button id="acceptTaskBtn">接单</button>
+      <button id="rejectTaskBtn">拒单</button>
+      <div id="taskFeedback"></div>
+      <form id="taskFeedbackForm" class="hidden">
+        <label>处理说明：<textarea name="feedback" required></textarea></label>
+        <label>上传图片：<input type="file" name="image"></label>
+        <button type="submit">提交反馈</button>
+      </form>
+    </section>
+  <div id="newTaskPopup" class="hidden">
+  <div class="popup-content">
+    <h3>新任务提醒</h3>
+    <div id="newTaskInfo">[新任务信息占位]</div>
+    <button id="acceptTaskBtn">接单</button>
+    <button id="rejectTaskBtn">拒单</button>
+    <button id="closePopupBtn">关闭</button>
+  </div>
+</div>
+</main>
+  <footer>智慧社区工单 © 2025</footer>
+  <script src="../js/worker/task.js"></script>
+</body>
+</html>

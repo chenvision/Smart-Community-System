@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h2>用户登录</h2>
+    <form id="loginForm">
+    <button class="module-btn" type="button" onclick="window.location.href='http://localhost:5000/api/wechat_login'" style="margin-bottom:18px;">
+        <img src="https://img.icons8.com/color/24/000000/weixing.png" style="vertical-align:middle;margin-right:6px;"> 微信账号登录/绑定
+    </button>
+        <label>用户名：<input type="text" id="username" required></label><br>
+        <label>密码：<input type="password" id="password" required></label><br>
+        <button type="submit">登录</button>
+    </form>
+    <div id="loginMsg"></div>
+    <script src="js/api.js"></script>
+    <script src="js/user.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

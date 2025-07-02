@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地图服务 - 智慧社区</title>
+  <link rel="stylesheet" href="/user/css/user-theme.css">
+  <!-- 地图SDK可根据需要引入 -->
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">🏡 智慧社区</div>
+    <nav>
+      <a href="/user/index.html">首页</a>
+      <a href="/user/notice.html">公告</a>
+      <a href="/user/repair.html">报修</a>
+      <a href="/user/activity.html">活动</a>
+      <a href="/user/map.html" class="active">地图</a>
+      <a href="/user/profile.html">个人中心</a>
+    </nav>
+    <div class="user-avatar" id="userAvatar"></div>
+  </header>
+  <main>
+    <section class="map-section">
+      <h2>社区地图与服务跟踪</h2>
+      <div id="communityMap">
+        <div class="map-container" id="map">[地图SDK集成占位]</div>
+        <div class="order-map-link">
+          <h3>订单实时跟踪</h3>
+          <div id="workerRealtimeLocation">[修理工实时定位占位]</div>
+          <div id="orderRouteTracking">[服务进度与路线跟踪占位]</div>
+        </div>
+      </div>
+      <div class="map-legend">
+        <span class="legend-item legend-property">● 物业</span>
+        <span class="legend-item legend-worker">● 修理工</span>
+        <span class="legend-item legend-order">● 我的报修</span>
+      </div>
+      <div id="orderProgress"></div>
+    </section>
+  </main>
+  <footer>智慧社区 © 2025</footer>
+  <script src="../js/user/map.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>员工管理 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="module-main">
+        <div class="module-title">员工管理</div>
+        <div class="module-actions">
+            <button id="addEmployeeBtn" class="module-btn">➕ 新增员工</button>
+        </div>
+        <table id="employeeTable" class="module-table">
+            <thead>
+                <tr><th>ID</th><th>姓名</th><th>职位</th><th>电话</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="employeeModal" class="module-modal" style="display:none;">
+            <div class="module-modal-content">
+                <span class="module-modal-close" onclick="closeEmployeeModal()">×</span>
+                <h3>员工信息</h3>
+                <form id="employeeForm" class="module-form">
+                    <input type="hidden" name="id">
+                    <label>姓名:<input name="name" id="emp_name" required></label>
+                    <label>职位:<input name="position" id="emp_position" required></label>
+                    <label>电话:<input name="phone" id="emp_phone" required></label>
+                    <div style="margin-top:24px;display:flex;gap:18px;">
+                        <button type="submit" class="module-btn">保存</button>
+                        <button type="button" class="module-btn" onclick="closeEmployeeModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="empMsg"></div>
+    <a href="dashboard.html">返回主面板</a>
+    <script src="js/api.js"></script>
+    <script src="js/employee.js"></script>
+</body>
+</html>

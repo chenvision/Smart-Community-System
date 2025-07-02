@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>社区地图 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 高德地图API -->
+    <!-- 临时演示用官方KEY，正式项目请替换为自己申请的key！ -->
+<script src="https://webapi.amap.com/maps?v=2.0&key=5c2e1e6b9a9e4f6b1c0e8e0b1b8b6a54"></script>
+<div style="color:red;font-weight:bold;">⚠️ 当前为演示Key，正式项目请到高德开放平台申请属于你自己的Key并替换！</div>
+    <style>
+        #mapContainer { width: 100%; height: 500px; margin: 16px 0; }
+    </style>
+</head>
+<body>
+    <div class="module-main">
+        <div class="module-title">社区地图</div>
+        <div class="module-actions">
+            <button id="refreshMapBtn" class="module-btn" onclick="refreshMapPoints()">🔄 刷新地图</button> <button class="module-btn" onclick="showHistoryTrack(prompt('输入员工ID'))">👣 查看历史轨迹</button>
+        </div>
+        <div id="mapContainer" style="width:100%;height:600px;background:#f8faff;border-radius:16px;box-shadow:0 2px 12px #e0e7ff33;"></div>
+        <div>
+            <label><input type="checkbox" id="showCommunities" checked> 社区点</label>
+            <label><input type="checkbox" id="showProperties" checked> 物业点</label>
+            <button onclick="loadMapPoints()">加载地图点</button>
+        </div>
+        <div id="mapMsg"></div>
+    </div>
+    <div id="mapPopup" style="display:none;position:absolute;z-index:999;background:#fff;padding:8px;border:1px solid #ccc;"></div>
+    <a href="dashboard.html">返回主面板</a>
+    <script src="js/map.js"></script>
+</body>
+</html>

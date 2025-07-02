@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>工资管理</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+    <div class="module-main">
+    <div class="module-title">工资管理</div>
+    <div class="module-actions">
+        <button id="addSalaryBtn" class="module-btn" onclick="openSalaryModal()">➕ 新增工资</button> <button id="refreshSalaryBtn" class="module-btn" onclick="loadSalary()">🔄 刷新</button>
+    </div>
+    <table id="salaryTable" class="module-table">
+        <thead>
+            <tr><th>ID</th><th>员工ID</th><th>月份</th><th>基本工资</th><th>绩效工资</th><th>总工资</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div id="salaryModal" class="module-modal" style="display:none;">
+        <div class="module-modal-content">
+            <span class="module-modal-close" onclick="closeSalaryModal()">×</span>
+            <h3>工资信息</h3>
+            <form id="salaryForm" class="module-form">
+    <input type="hidden" name="id">
+    <label>员工ID:<input name="employee_id" required></label>
+    <label>月份:<input name="month" type="month" required></label>
+    <label>工资总额:<input name="amount" type="number" required></label>
+    <label>状态:
+        <select name="status">
+            <option value="未发放">未发放</option>
+            <option value="已发放">已发放</option>
+        </select>
+    </label>
+    <div style="margin-top:24px;display:flex;gap:18px;">
+        <button type="submit" class="module-btn">保存</button>
+        <button type="button" class="module-btn" onclick="closeSalaryModal()">取消</button>
+    </div>
+</form>
+        </div>
+    </div>
+</div>
+    <script src="js/salary.js"></script>
+</body>
+</html>

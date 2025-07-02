@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公告通知 - 智慧社区员工</title>
+  <link rel="stylesheet" href="/employee/css/employee-theme.css">
+  <style>
+    .announcements-section {
+      padding: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .announcement-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .announcement-item {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .announcement-item:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .announcement-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .announcement-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin: 0;
+    }
+    
+    .announcement-date {
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .announcement-content {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    
+    .announcement-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #888;
+    }
+    
+    .announcement-author {
+      font-style: italic;
+    }
+    
+    .announcement-status {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .announcement-status.important {
+      background-color: #ff4444;
+      color: white;
+    }
+    
+    .announcement-status.normal {
+      background-color: #4CAF50;
+      color: white;
+    }
+    
+    .no-data {
+      text-align: center;
+      color: #999;
+      padding: 40px;
+      font-size: 16px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    
+    .error {
+      text-align: center;
+      color: #ff4444;
+      padding: 40px;
+      font-size: 16px;
+    }
+    
+    /* 模态框样式 */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .close {
+      color: #aaa;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    .close:hover {
+      color: #000;
+    }
+    
+    .modal-body {
+      line-height: 1.6;
+      color: #555;
+    }
+    
+    .modal-footer {
+      margin-top: 20px;
+      padding-top: 10px;
+      border-top: 1px solid #eee;
+      font-size: 14px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">👔 智慧社区员工</div>
+    <nav>
+      <a href="/employee/index.html">工作台</a>
+      <a href="/employee/attendance.html">考勤</a>
+      <a href="/employee/salary.html">工资</a>
+      <a href="/employee/performance.html">绩效</a>
+      <a href="/employee/announcements.html" class="active">公告</a>
+      <a href="/employee/profile.html">个人中心</a>
+      <a href="/employee/login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="employee-avatar" id="employeeAvatar"></div>
+  </header>
+  
+  <main>
+    <section class="announcements-section">
+      <h2>公告通知</h2>
+      <div id="loadingMessage" class="loading">正在加载公告...</div>
+      <div id="errorMessage" class="error" style="display: none;"></div>
+      <ul id="announcementList" class="announcement-list" style="display: none;"></ul>
+    </section>
+  </main>
+  
+  <!-- 公告详情模态框 -->
+  <div id="announcementModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body" id="modalContent"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+  
+  <script src="/employee/js/announcements.js"></script>
+</body>
+</html>

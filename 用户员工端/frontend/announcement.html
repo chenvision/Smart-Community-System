@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>社区公告 - 智慧社区管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="module-main">
+        <div class="module-title">社区公告</div>
+        <div class="module-actions">
+            <button id="addAnnouncementBtn" class="module-btn" onclick="openAnnouncementModal()">➕ 发布新公告</button>
+        </div>
+        <table id="announcementTable" class="module-table">
+            <thead>
+                <tr><th>ID</th><th>标题</th><th>内容</th><th>发布时间</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div id="announcementModal" class="module-modal" style="display:none;">
+            <div class="module-modal-content">
+                <span class="module-modal-close" onclick="closeAnnouncementModal()">×</span>
+                <h3>发布公告</h3>
+                <form id="announcementForm" class="module-form">
+                    <label>标题:<input name="title" id="ann_title" required></label>
+                    <label>内容:<textarea name="content" id="ann_content" style="width:90%;min-height:60px;"></textarea></label>
+                    <div style="margin-top:24px;display:flex;gap:18px;">
+                        <button type="submit" class="module-btn">发布</button>
+                        <button type="button" class="module-btn" onclick="closeAnnouncementModal()">取消</button>
+                    </div>
+                    <span id="annMsg" style="color:#d00;margin-left:12px;"></span>
+                </form>
+            </div>
+        </div>
+    </div>
+    <a href="dashboard.html">返回主面板</a>
+    <script src="js/api.js"></script>
+    <script>
+    function openAnnouncementModal() {
+        document.getElementById('announcementModal').style.display = 'block';
+    }
+    function closeAnnouncementModal() {
+        document.getElementById('announcementModal').style.display = 'none';
+    }
+    </script>
+    <script src="js/announcement.js"></script>
+</body>
+</html>

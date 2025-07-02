@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 智慧社区员工</title>
+  <link rel="stylesheet" href="/employee/css/employee-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">👔 智慧社区员工</div>
+    <nav>
+      <a href="/employee/index.html">工作台</a>
+      <a href="/employee/attendance.html">考勤</a>
+      <a href="/employee/salary.html">工资</a>
+      <a href="/employee/performance.html">绩效</a>
+      <a href="/employee/announcements.html">公告</a>
+      <a href="/employee/profile.html" class="active">个人中心</a>
+      <a href="/employee/login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="employee-avatar" id="employeeAvatar"></div>
+  </header>
+  <main>
+    <section class="profile-section">
+      <h2>个人信息</h2>
+      <form id="profileForm">
+        <label>工号/手机号：<input type="text" name="username" readonly></label>
+        <label>姓名：<input type="text" name="realname"></label>
+        <label>新密码：<input type="password" name="new_password"></label>
+        <button type="submit">保存修改</button>
+      </form>
+    </section>
+  </main>
+  <footer>智慧社区员工 © 2025</footer>
+  <script src="/employee/js/employee/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>调试页面 - 智慧社区</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f5f5f5;
+    }
+    .debug-container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .debug-section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .debug-title {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .debug-content {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 3px;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+    .btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    .status-ok {
+      color: #28a745;
+    }
+    .status-error {
+      color: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <div class="debug-container">
+    <h1>用户登录状态调试页面</h1>
+    
+    <div class="debug-section">
+      <div class="debug-title">1. localStorage 用户信息</div>
+      <div class="debug-content" id="userInfo"></div>
+    </div>
+    
+    <div class="debug-section">
+      <div class="debug-title">2. API 测试</div>
+      <button class="btn" onclick="testUserProfileAPI()">测试用户信息API</button>
+      <button class="btn" onclick="testLoginAPI()">测试登录API</button>
+      <div class="debug-content" id="apiResult"></div>
+    </div>
+    
+    <div class="debug-section">
+      <div class="debug-title">3. 操作</div>
+      <button class="btn" onclick="clearUserData()">清除用户数据</button>
+      <button class="btn" onclick="simulateLogin()">模拟登录</button>
+      <button class="btn" onclick="goToLogin()">前往登录页面</button>
+      <button class="btn" onclick="goToProfile()">前往个人中心</button>
+    </div>
+  </div>
+
+  <script>
+    // 显示用户信息
+    function displayUserInfo() {
+      const userStr = localStorage.getItem('user');
+      const userInfoDiv = document.getElementById('userInfo');
+      
+      if (userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          userInfoDiv.innerHTML = `
+<span class="status-ok">✅ 用户已登录</span>
+原始数据: ${userStr}
+解析后数据: ${JSON.stringify(user, null, 2)}
+用户ID: ${user.id || '未设置'}
+用户名: ${user.username || '未设置'}
+角色: ${user.role || '未设置'}
+Token: ${user.token || '未设置'}`;
+        } catch (e) {
+          userInfoDiv.innerHTML = `<span class="status-error">❌ 用户数据格式错误</span>\n${userStr}\n错误: ${e.message}`;
+        }
+      } else {
+        userInfoDiv.innerHTML = `<span class="status-error">❌ 未找到用户数据</span>\nlocalStorage中没有'user'键`;
+      }
+    }
+    
+    // 测试用户信息API
+    async function testUserProfileAPI() {
+      const resultDiv = document.getElementById('apiResult');
+      const userStr = localStorage.getItem('user');
+      
+      if (!userStr) {
+        resultDiv.innerHTML = '<span class="status-error">❌ 没有用户信息，无法测试API</span>';
+        return;
+      }
+      
+      try {
+        const user = JSON.parse(userStr);
+        const response = await fetch(`/api/user/profile?user_id=${user.id}`);
+        const result = await response.json();
+        
+        resultDiv.innerHTML = `
+API调用: GET /api/user/profile?user_id=${user.id}
+状态码: ${response.status}
+响应: ${JSON.stringify(result, null, 2)}`;
+      } catch (error) {
+        resultDiv.innerHTML = `<span class="status-error">❌ API调用失败</span>\n${error.message}`;
+      }
+    }
+    
+    // 测试登录API
+    async function testLoginAPI() {
+      const resultDiv = document.getElementById('apiResult');
+      
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username: 'user',
+            password: 'user123'
+          })
+        });
+        const result = await response.json();
+        
+        resultDiv.innerHTML = `
+API调用: POST /api/login
+状态码: ${response.status}
+响应: ${JSON.stringify(result, null, 2)}`;
+        
+        if (result.success) {
+          resultDiv.innerHTML += '\n\n<span class="status-ok">✅ 登录成功，可以保存用户信息</span>';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<span class="status-error">❌ 登录API调用失败</span>\n${error.message}`;
+      }
+    }
+    
+    // 清除用户数据
+    function clearUserData() {
+      localStorage.removeItem('user');
+      displayUserInfo();
+      document.getElementById('apiResult').innerHTML = '用户数据已清除';
+    }
+    
+    // 模拟登录
+    function simulateLogin() {
+      const userInfo = {
+        id: 3,
+        username: 'user',
+        role: 'user',
+        token: 'test-token-123'
+      };
+      localStorage.setItem('user', JSON.stringify(userInfo));
+      displayUserInfo();
+      document.getElementById('apiResult').innerHTML = '已模拟登录用户';
+    }
+    
+    // 前往登录页面
+    function goToLogin() {
+      window.location.href = '/user/login.html';
+    }
+    
+    // 前往个人中心
+    function goToProfile() {
+      window.location.href = '/user/profile.html';
+    }
+    
+    // 页面加载时显示用户信息
+    document.addEventListener('DOMContentLoaded', function() {
+      displayUserInfo();
+    });
+  </script>
+</body>
+</html>

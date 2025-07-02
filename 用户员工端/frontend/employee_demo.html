@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>员工弹窗测试</title>
+    <style>
+        .modal-bg { display:none; position:fixed; left:0;top:0;width:100vw;height:100vh; background:rgba(0,0,0,0.2); z-index:9999; }
+        .modal-box { background:#fff; margin:10% auto; padding:24px; border-radius:8px; width:320px; box-shadow:0 2px 16px #0002; }
+        .close-btn { float:right; font-size:20px; cursor:pointer; }
+    </style>
+</head>
+<body>
+    <button id="addEmployeeBtn">➕ 新增员工</button>
+    <div id="employeeModal" class="modal-bg">
+        <div class="modal-box">
+            <span class="close-btn" id="closeModal">×</span>
+            <h3>员工信息</h3>
+            <form id="employeeForm">
+                <label>姓名: <input id="emp_name" required></label><br><br>
+                <label>职位: <input id="emp_position" required></label><br><br>
+                <label>电话: <input id="emp_phone" required></label><br><br>
+                <button type="submit">保存</button>
+                <button type="button" id="cancelBtn">取消</button>
+            </form>
+        </div>
+    </div>
+    <script src="employee_demo.js"></script>
+</body>
+</html>

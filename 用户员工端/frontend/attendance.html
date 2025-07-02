@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>考勤管理</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+    <div class="module-main">
+    <div class="module-title">考勤管理</div>
+    <div class="module-actions">
+        <button id="addAttendanceBtn" class="module-btn" onclick="openAttendanceModal()">➕ 新增考勤</button> <button id="refreshAttendanceBtn" class="module-btn" onclick="loadAttendance()">🔄 刷新</button>
+    </div>
+    <table id="attendanceTable" class="module-table">
+        <thead>
+            <tr><th>ID</th><th>员工ID</th><th>日期</th><th>类型</th><th>备注</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <div id="attendanceModal" class="module-modal" style="display:none;">
+        <div class="module-modal-content">
+            <span class="module-modal-close" onclick="closeAttendanceModal()">×</span>
+            <h3>考勤信息</h3>
+            <form id="attendanceForm" class="module-form" autocomplete="off">
+  <input type="hidden" name="id">
+  <label>员工ID:<input type="text" name="employee_id" required></label>
+  <label>日期:<input type="date" name="date" required></label>
+  <label>类型:
+    <select name="status" id="status-select" required>
+      <option value="上班" selected>上班</option>
+      <option value="下班">下班</option>
+      <option value="请假">请假</option>
+      <option value="加班">加班</option>
+    </select>
+  </label>
+  <label>备注:<input type="text" name="remark"></label>
+  <div style="margin-top:24px;display:flex;gap:18px;">
+    <button type="submit" class="module-btn">保存</button>
+    <button type="button" class="module-btn" onclick="closeAttendanceModal()">取消</button>
+  </div>
+</form>
+        </div>
+    </div>
+</div>
+    <script src="js/attendance.js"></script>
+</body>
+</html>

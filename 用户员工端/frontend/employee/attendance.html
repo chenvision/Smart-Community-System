@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>考勤打卡 - 智慧社区员工</title>
+  <link rel="stylesheet" href="/employee/css/employee-theme.css">
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">👔 智慧社区员工</div>
+    <nav>
+      <a href="/employee/index.html">工作台</a>
+      <a href="/employee/attendance.html" class="active">考勤</a>
+      <a href="/employee/salary.html">工资</a>
+      <a href="/employee/performance.html">绩效</a>
+      <a href="/employee/announcements.html">公告</a>
+      <a href="/employee/profile.html">个人中心</a>
+      <a href="/employee/login.html" id="logoutBtn">退出</a>
+    </nav>
+    <div class="employee-avatar" id="employeeAvatar"></div>
+  </header>
+  <main>
+    <section class="attendance-section">
+      <h2>考勤打卡</h2>
+      <button id="clockInBtn">立即打卡</button>
+      <div id="clockInStatus"></div>
+      <h3>打卡记录</h3>
+      <ul id="attendanceHistory"></ul>
+    </section>
+  </main>
+  <footer>智慧社区员工 © 2025</footer>
+  <script src="/employee/js/employee/attendance.js"></script>
+</body>
+</html>
